@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>2교시 게임 모드 퀴즈 템플릿</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #222b45, #050814);
+      color: #f7f9fc;
+      min-height: 100vh;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      padding: 16px;
+    }
+    .app {
+      width: 100%;
+      max-width: 1100px;
+      background: rgba(8, 10, 26, 0.96);
+      border-radius: 18px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    header {
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(90deg, #141e30, #243b55);
+    }
+    header .title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    header h1 {
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    header h1 span.badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffdd57;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    header p {
+      font-size: 11px;
+      color: #cbd5f5;
+      opacity: 0.9;
+    }
+    .mode-toggle {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.35);
+    }
+    .mode-toggle button {
+      border: none;
+      background: transparent;
+      color: #cbd5ff;
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      min-width: 70px;
+      transition: 0.18s ease;
+    }
+    .mode-toggle button.active {
+      background: #ff4f6a;
+      color: #fff;
+      box-shadow: 0 0 12px rgba(255, 79, 106, 0.6);
+    }
+    .layout {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+    }
+    .left-pane {
+      flex: 2.2;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-right: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .right-pane {
+      flex: 1.2;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: radial-gradient(circle at top left, #111827, #020617);
+    }
+    .panel {
+      background: radial-gradient(circle at top left, #10152d, #050817);
+      border-radius: 14px;
+      padding: 12px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .panel-header h2 {
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chip {
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #9ca3ff;
+    }
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    select,
+    button,
+    input[type="text"] {
+      font-family: inherit;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 255, 0.7);
+      background: rgba(15, 23, 42, 0.9);
+      color: #e5e7eb;
+      font-size: 12px;
+      padding: 6px 10px;
+      outline: none;
+    }
+    select {
+      padding-right: 26px;
+      appearance: none;
+      background-image: linear-gradient(45deg, transparent 50%, #9ca3ff 50%),
+        linear-gradient(135deg, #9ca3ff 50%, transparent 50%);
+      background-position: calc(100% - 12px) 9px, calc(100% - 7px) 9px;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
+    button {
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+    button.primary {
+      background: linear-gradient(135deg, #ff4f6a, #ff914d);
+      border: none;
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 6px 16px rgba(248, 113, 113, 0.6);
+    }
+    button.primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 9px 22px rgba(248, 113, 113, 0.8);
+    }
+    button.secondary {
+      border-color: rgba(148, 163, 255, 0.8);
+      background: rgba(15, 23, 42, 0.9);
+      color: #e5e7eb;
+    }
+    button.secondary:hover {
+      background: rgba(30, 64, 175, 0.7);
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: default;
+      box-shadow: none;
+      transform: none;
+    }
+    #questionMeta {
+      font-size: 11px;
+      color: #9ca3ff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    #questionText {
+      font-size: 15px;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+    ul.options {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .option-item {
+      border-radius: 10px;
+      padding: 7px 9px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 255, 0.5);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .option-item.correct {
+      border-color: #4ade80;
+      background: rgba(34, 197, 94, 0.12);
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.4);
+    }
+    .option-item.wrong {
+      border-color: #fb7185;
+      background: rgba(248, 113, 113, 0.12);
+      box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.4);
+    }
+    .option-label {
+      flex-shrink: 0;
+      font-weight: 600;
+      color: #c7d2fe;
+      min-width: 16px;
+    }
+    .option-text {
+      flex: 1;
+    }
+    .option-item input {
+      margin-top: 3px;
+      accent-color: #ff4f6a;
+    }
+    .answer-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    #recallInput {
+      flex: 1;
+    }
+    #feedback {
+      font-size: 12px;
+      min-height: 18px;
+    }
+    #feedback.correct {
+      color: #4ade80;
+    }
+    #feedback.wrong {
+      color: #fb7185;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .stat-card {
+      background: radial-gradient(circle at top, #020617, #020617);
+      border-radius: 10px;
+      padding: 6px 8px;
+      border: 1px solid rgba(148, 163, 255, 0.4);
+      font-size: 11px;
+    }
+    .stat-label {
+      opacity: 0.7;
+      margin-bottom: 2px;
+    }
+    .stat-value {
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+    .tag {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 255, 0.4);
+      white-space: nowrap;
+    }
+    .wrong-list {
+      max-height: 250px;
+      overflow-y: auto;
+      margin-top: 6px;
+      padding-right: 4px;
+    }
+    .wrong-item {
+      font-size: 11px;
+      padding: 6px 6px;
+      border-radius: 8px;
+      margin-bottom: 4px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(248, 113, 113, 0.6);
+    }
+    .wrong-item strong {
+      color: #fecaca;
+    }
+    .mini {
+      font-size: 10px;
+      opacity: 0.7;
+    }
+    @media (max-width: 820px) {
+      .layout {
+        flex-direction: column;
+      }
+      .left-pane {
+        border-right: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      }
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .stats-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 480px) {
+      header h1 {
+        font-size: 16px;
+      }
+      .panel {
+        padding: 10px 11px;
+      }
+      #questionText {
+        font-size: 14px;
+      }
+      .option-item {
+        font-size: 12px;
+      }
+      .stats-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="title-group">
+        <h1>
+          2교시 문제은행
+          <span class="badge">게임 모드 템플릿</span>
+        </h1>
+        <p>문제 데이터는 직접 채워 넣는 버전</p>
+      </div>
+      <div class="mode-toggle">
+        <button id="modeQuiz" class="active">객관식 퀴즈</button>
+        <button id="modeRecall">암기 모드</button>
+      </div>
+    </header>
+    <div class="layout">
+      <div class="left-pane">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>🎮 문제 영역</h2>
+            <span class="chip" id="categoryChip">2교시</span>
+          </div>
+          <div class="controls-row">
+            <select id="categorySelect">
+              <option value="ALL">2교시 (전체)</option>
+            </select>
+            <button class="secondary" id="shuffleBtn">섞어서 다시 시작</button>
+          </div>
+          <div id="questionMeta">
+            <span id="qIndex">문제 0 / 0</span>
+            <span id="qInfo">난이도 : 국시</span>
+          </div>
+          <div id="questionText">
+            문제 데이터가 없습니다. questionBank에 문제를 추가해 주세요.
+          </div>
+          <ul class="options" id="optionsList"></ul>
+          <div class="answer-row" id="recallRow" style="display:none;">
+            <input
+              type="text"
+              id="recallInput"
+              placeholder="키워드 입력 (정답 전체 말고 핵심어만 써도 인정)"
+            />
+            <button class="secondary" id="recallCheckBtn">체크</button>
+          </div>
+          <div class="controls-row">
+            <button class="primary" id="checkBtn">정답 확인</button>
+            <button class="secondary" id="nextBtn" disabled>다음 문제</button>
+          </div>
+          <div id="feedback"></div>
+        </div>
+      </div>
+      <div class="right-pane">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>📊 진행 상황</h2>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">진행률</div>
+              <div class="stat-value" id="statProgress">0%</div>
+              <div class="mini" id="statCount">0 / 0문제</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">정답률</div>
+              <div class="stat-value" id="statAccuracy">0%</div>
+              <div class="mini" id="statScore">0점</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">연속 정답</div>
+              <div class="stat-value" id="statCombo">0</div>
+              <div class="mini" id="statBestCombo">최고 0연속</div>
+            </div>
+          </div>
+          <div class="tag-row">
+            <span class="tag">국가고시 대비</span>
+            <span class="tag">2교시 전용</span>
+            <span class="tag">오답 자동 저장</span>
+            <span class="tag">암기모드 키워드 인식</span>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <h2>📚 오답 노트</h2>
+          </div>
+          <div class="mini">틀린 문제들이 자동으로 쌓입니다. (현재는 문제 없음)</div>
+          <div class="wrong-list" id="wrongList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== 2교시 전용 설정 =====
+    const DEFAULT_CATEGORY = "2교시";
+
+    // 🔹 이 배열만 편집하면 됨! (문제 추가 영역)
+    const rawQuestions = [
+  /* -------------------------
+      🔵 1~30: 53회 핵심 예상 문제
+  ------------------------- */
+  {
+    question: "초음파(ultrasound) 치료에서 1MHz의 특성으로 가장 옳은 것은?",
+    options: [
+      "표재 조직 치료에 적합하다.",
+      "침투 깊이가 낮고 열효과가 약하다.",
+      "심부 조직 치료에 적합하다.",
+      "주파수가 높을수록 침투 깊이가 깊어진다.",
+      "맥동 초음파에서만 사용된다."
+    ],
+    answer: 3,
+    explanation: "1MHz는 침투 깊이가 깊어 심부 조직 치료에 적합하다.",
+    keywords: ["초음파", "1MHz", "심부열", "열치료"]
+  },
+  {
+    question: "신경근전기자극(NMES)의 주요 목적은 무엇인가?",
+    options: [
+      "피부 저항 감소",
+      "근위축 예방 및 근재교육",
+      "혈관운동 조절",
+      "통증의 게이트 조절",
+      "부종 감소만을 위함"
+    ],
+    answer: 2,
+    explanation: "NMES는 근위축 예방과 근재교육이 핵심 목적이다.",
+    keywords: ["NMES", "근재교육", "근위축"]
+  },
+  {
+    question: "전통 TENS(conventional TENS)의 통증 조절 기전으로 가장 옳은 것은?",
+    options: [
+      "내인성 오피오이드 분비 증가",
+      "근수축을 통한 혈류 증가",
+      "게이트 조절 이론에 따른 통증 억제",
+      "심부조직 열 상승",
+      "운동단위 재교육"
+    ],
+    answer: 3,
+    explanation: "전통 TENS는 고빈도/저강도로 게이트 조절 이론에 근거한다.",
+    keywords: ["TENS", "게이트조절", "통증조절"]
+  },
+  {
+    question: "기능적 전기자극(FES)의 대표적 적용 예시는?",
+    options: [
+      "슬개대퇴 통증 감소",
+      "어깨 충돌증후군 치료",
+      "편마비 보행에서 발처짐 보상",
+      "반달연골 파열 재활",
+      "흉곽가동운동 촉진"
+    ],
+    answer: 3,
+    explanation: "FES는 전경골근 자극 등으로 발처짐(foot drop)을 보상한다.",
+    keywords: ["FES", "foot drop", "보행훈련"]
+  },
+  {
+    question: "단파투열(SWD, shortwave diathermy)의 금기사항으로 가장 옳은 것은?",
+    options: [
+      "만성 근육통",
+      "금속 임플란트가 있는 부위",
+      "근경직",
+      "관절 구축",
+      "만성 염좌"
+    ],
+    answer: 2,
+    explanation: "금속이 있는 부위는 SWD의 대표적인 금기이다.",
+    keywords: ["단파투열", "SWD", "금기", "금속임플란트"]
+  },
+  {
+    question: "척추 견인(traction) 치료의 일반적 금기는?",
+    options: [
+      "만성 요통",
+      "추간판탈출증 의심",
+      "척추 불안정성",
+      "신경근병증",
+      "근막통증증후군"
+    ],
+    answer: 3,
+    explanation: "척추 불안정성은 견인의 절대 금기이다.",
+    keywords: ["견인", "traction", "척추불안정성", "금기"]
+  },
+  {
+    question: "Karvonen(카르보넨) 공식은 어떤 목적에 사용되는가?",
+    options: [
+      "호흡근 강화",
+      "심장재활 운동강도 설정",
+      "통증 역치 계산",
+      "보행속도 규정",
+      "근력 1RM 측정"
+    ],
+    answer: 2,
+    explanation: "심박수 예비량(HRR)을 이용하여 심장재활 운동강도 설정에 사용한다.",
+    keywords: ["Karvonen", "심장재활", "운동강도"]
+  },
+  {
+    question: "체위배액(postural drainage)의 금기사항으로 가장 옳은 것은?",
+    options: [
+      "COPD",
+      "기관지확장증",
+      "두개내압 상승",
+      "기도 분비물 증가",
+      "천식"
+    ],
+    answer: 3,
+    explanation: "두개내압 상승 환자에서 머리를 낮추는 체위는 금기이다.",
+    keywords: ["체위배액", "postural drainage", "ICP", "금기"]
+  },
+  {
+    question: "입오므리기 호흡(pursed-lip breathing)이 가장 적합한 환자는?",
+    options: [
+      "급성 폐렴",
+      "폐섬유증",
+      "COPD(만성폐쇄성폐질환)",
+      "폐결핵",
+      "기흉"
+    ],
+    answer: 3,
+    explanation: "COPD 환자의 호기 연장 및 기도 내 압력 유지에 도움이 된다.",
+    keywords: ["pursed lip", "입오므리기호흡", "COPD"]
+  },
+  {
+    question: "Brunnstrom(브룬스트롬) Stage 3의 특징으로 옳은 것은?",
+    options: [
+      "수의적 움직임이 전혀 없다.",
+      "협력운동 패턴이 증가한다.",
+      "협응 가능한 분리 움직임이 가능하다.",
+      "근 긴장도가 매우 낮다.",
+      "정상 패턴이 대부분 회복된다."
+    ],
+    answer: 2,
+    explanation: "Stage 3는 공동운동 패턴이 증가하고 경직이 가장 심한 단계이다.",
+    keywords: ["Brunnstrom", "Stage 3", "공동운동", "경직"]
+  },
+  {
+    question: "Bobath(NDT) 접근의 핵심 원리는?",
+    options: [
+      "단축된 근육 촉진",
+      "비정상 운동 패턴 강화",
+      "비정상 톤 억제 및 정상 움직임 촉진",
+      "최대 근력 강화",
+      "반사 패턴 이용"
+    ],
+    answer: 3,
+    explanation: "보바스는 비정상 근긴장과 패턴을 억제하고 정상 움직임을 촉진한다.",
+    keywords: ["Bobath", "NDT", "정상움직임", "경직억제"]
+  },
+  {
+    question: "PNF Hold-Relax 기법의 주된 목적은 무엇인가?",
+    options: [
+      "근력 강화",
+      "고유수용성 감각 증가",
+      "근신장 촉진 및 유연성 증가",
+      "심폐지구력 향상",
+      "심부 근육 활성화"
+    ],
+    answer: 3,
+    explanation: "Hold-Relax는 등척성 수축 후 이완과 스트레칭을 통해 ROM을 증가시킨다.",
+    keywords: ["PNF", "hold relax", "스트레칭", "ROM"]
+  },
+  {
+    question: "ATNR(비대칭성긴장성목반사)가 지속될 경우 가장 장애를 초래하는 기능은?",
+    options: [
+      "삼킴 기능",
+      "보행 패턴",
+      "손 기능(미세운동)",
+      "시각추적",
+      "체간 회전"
+    ],
+    answer: 3,
+    explanation: "머리 방향에 따라 상지 굽힘/폄 패턴이 나타나 손 사용에 방해가 된다.",
+    keywords: ["ATNR", "소아", "원시반사", "손기능"]
+  },
+  {
+    question: "경직(spasticity)을 감소시키기 위한 중재로 가장 적절한 것은?",
+    options: [
+      "빠른 신장 자극",
+      "고빈도 진동 자극",
+      "지속적·느린 스트레칭",
+      "단시간 강한 저항운동",
+      "플라이오메트릭 훈련"
+    ],
+    answer: 3,
+    explanation: "경직 감소에는 느리고 지속적인 스트레칭과 직렬배치가 효과적이다.",
+    keywords: ["경직", "spasticity", "스트레칭", "신경계중재"]
+  },
+  {
+    question: "엉덩관절전치환술(THA) 후 후방접근에서 피해야 할 동작 조합은?",
+    options: [
+      "폄·모음·가쪽돌림",
+      "굽힘 90° 초과·모음·안쪽돌림",
+      "굽힘 60° 미만·벌림·가쪽돌림",
+      "굽힘·벌림·안쪽돌림",
+      "폄·벌림·안쪽돌림"
+    ],
+    answer: 2,
+    explanation: "후방접근 THA 금기: 굽힘>90°, 모음, 안쪽돌림.",
+    keywords: ["THA", "후방접근", "금기"]
+  },
+  {
+    question: "앞십자인대(ACL) 재건술 초기 재활에서 피해야 할 운동은?",
+    options: [
+      "등척성 대퇴사두근 운동",
+      "폐쇄사슬 미니 스쿼트",
+      "Open-chain 무릎 폄 저항운동 0~30°",
+      "고유수용감각 훈련",
+      "자전거 에르고미터"
+    ],
+    answer: 3,
+    explanation: "OKC 0~30° 폄 저항은 정강뼈 전방전단력을 증가시켜 초기 금기이다.",
+    keywords: ["ACL", "재활", "OKC", "금기"]
+  },
+  {
+    question: "무릎관절전치환술(TKA) 후 초기 재활 목표로 가장 적절한 것은?",
+    options: [
+      "달리기 훈련",
+      "고중량 근력 강화",
+      "관절 가동범위 확보와 통증 조절",
+      "단독 보행훈련만 집중",
+      "등산 훈련"
+    ],
+    answer: 3,
+    explanation: "초기에는 ROM 회복과 통증 관리, 조기 기립·보행이 중요하다.",
+    keywords: ["TKA", "초기재활", "ROM", "통증조절"]
+  },
+  {
+    question: "COPD 환자의 호흡재활에서 가장 적절한 교육 내용은?",
+    options: [
+      "빠르고 깊은 흡기",
+      "호기 시간을 짧게 유지",
+      "입오므리기 호흡과 복식호흡",
+      "운동 중 과호흡 유도",
+      "호흡근 사용 최소화"
+    ],
+    answer: 3,
+    explanation: "입오므리기 호흡과 복식호흡은 COPD 환자에게 유익하다.",
+    keywords: ["COPD", "호흡훈련", "복식호흡", "pursed lip"]
+  },
+  {
+    question: "균형훈련에서 지지면이 불안정할수록 증가하는 구성 요소는?",
+    options: [
+      "시각 의존도 감소",
+      "고유수용성 감각 요구",
+      "촉각 의존도 감소",
+      "근력 요구 감소",
+      "주관적 노력 감소"
+    ],
+    answer: 2,
+    explanation: "불안정 지지면은 고유수용성 감각과 체간조절 요구를 증가시킨다.",
+    keywords: ["균형훈련", "지지면", "고유수용성감각"]
+  },
+  {
+    question: "운동학습에서 분산연습(distributed practice)의 장점은?",
+    options: [
+      "피로가 적어 수행 향상",
+      "단기 기억만 향상",
+      "오류 증가",
+      "집중력 감소",
+      "학습시간 감소 효과"
+    ],
+    answer: 1,
+    explanation: "분산연습은 충분한 휴식으로 피로를 줄여 수행과 학습을 향상시킨다.",
+    keywords: ["운동학습", "분산연습", "practice"]
+  },
+  {
+    question: "근력 강화 원리 중 SAID 원리의 의미로 옳은 것은?",
+    options: [
+      "전신적 적응",
+      "특정 자극에 대한 특정 적응",
+      "무산소 대사만 증가",
+      "근섬유 수 감소",
+      "관절가동범위 감소"
+    ],
+    answer: 2,
+    explanation: "SAID = Specific Adaptation to Imposed Demand, 특정성 원리이다.",
+    keywords: ["SAID", "근력원리", "특정성"]
+  },
+  {
+    question: "등척성(isometric) 운동의 특징으로 가장 옳은 것은?",
+    options: [
+      "근육 길이 변화가 크다.",
+      "관절 움직임이 없다.",
+      "근력 향상 효과가 없다.",
+      "고속 운동에 적합하다.",
+      "주로 심폐지구력 향상에 사용된다."
+    ],
+    answer: 2,
+    explanation: "등척성은 관절 움직임 없이 근수축을 유도한다.",
+    keywords: ["등척성", "isometric", "근력"]
+  },
+  {
+    question: "폐쇄사슬(closed-chain) 운동의 장점으로 옳은 것은?",
+    options: [
+      "전단력 증가",
+      "관절 압박 감소",
+      "고유수용성 감각 향상",
+      "근활성 감소",
+      "단일관절 운동 특화"
+    ],
+    answer: 3,
+    explanation: "CKC는 관절 안정성과 고유수용성 감각 향상에 유리하다.",
+    keywords: ["CKC", "폐쇄사슬", "고유수용성감각"]
+  },
+  {
+    question: "Postural strategy 중 ankle strategy가 주로 사용되는 상황은?",
+    options: [
+      "큰 외력과 불안정한 지지면",
+      "지지면이 매우 좁을 때",
+      "몸통 중심의 큰 이동 시",
+      "작은 외력과 안정된 지지면",
+      "앉은 자세에서만"
+    ],
+    answer: 4,
+    explanation: "안정된 지지면과 작은 외력에서는 발목 전략이 우선 사용된다.",
+    keywords: ["자세조절", "ankle strategy", "균형전략"]
+  },
+  {
+    question: "유인성 폐활량계(incentive spirometer)의 주 목적은?",
+    options: [
+      "호기근 강화",
+      "강제 호기 유도",
+      "폐포 환기 촉진 및 무기폐 예방",
+      "CO₂ 축적 유도",
+      "호흡근 피로 유발"
+    ],
+    answer: 3,
+    explanation: "폐 확장을 유도하여 환기 증가 및 무기폐 예방에 사용된다.",
+    keywords: ["spirometer", "폐재활", "무기폐"]
+  },
+  {
+    question: "소아 뇌성마비 실조형의 주요 특징은?",
+    options: [
+      "현저한 경직",
+      "불수의적 비틀림 운동",
+      "균형과 협응 장애",
+      "근긴장 저하 후 과긴장",
+      "강한 모음 구축"
+    ],
+    answer: 3,
+    explanation: "실조형은 소뇌 손상으로 균형·협응 문제가 대표적이다.",
+    keywords: ["CP", "실조형", "소뇌", "균형"]
+  },
+  {
+    question: "W-좌위(W-sitting)가 습관화될 경우 가장 우려되는 문제는?",
+    options: [
+      "엉덩관절 벌림 구축",
+      "정강뼈 가쪽비틀림 증가",
+      "무릎 폄 구축",
+      "엉덩관절 안쪽돌림 및 내반 변형 촉진",
+      "발목 과도한 발등굽힘"
+    ],
+    answer: 4,
+    explanation: "W-sitting은 엉덩관절 내회전·내반 자세를 촉진하여 변형 위험이 있다.",
+    keywords: ["W-sitting", "소아", "자세교육"]
+  },
+  {
+    question: "발목-발 보조기(AFO)의 가장 대표적인 기능은?",
+    options: [
+      "무릎 과굴곡 유도",
+      "발목 가동성 증가",
+      "발처짐(foot drop) 방지",
+      "엉덩관절 내회전 촉진",
+      "골반 높이 조절"
+    ],
+    answer: 3,
+    explanation: "AFO는 발처짐 방지와 발목 정렬 유지에 효과적이다.",
+    keywords: ["AFO", "보조기", "foot drop"]
+  },
+
+  /* -----------------------------
+      🔥 31~40: 단골 키워드(평가+중재 섞임)
+  ----------------------------- */
+  {
+    question: "초음파 치료에서 공동현상(cavitation)의 특징으로 가장 옳은 것은?",
+    options: [
+      "조직 온도만 상승시킨다.",
+      "금속 임플란트가 있을 때 안전하다.",
+      "기포의 진동과 미세유동(microstreaming)을 유발한다.",
+      "고정 탐촉자 사용 시 위험도가 감소한다.",
+      "조직 온도를 감소시킨다."
+    ],
+    answer: 3,
+    explanation: "공동현상은 기포의 진동과 미세유동을 통한 비열 효과와 관련된다.",
+    keywords: ["초음파", "cavitation", "비열효과"]
+  },
+  {
+    question: "게이트 조절 이론에서 통증을 억제하는 데 중요한 역할을 하는 섬유는?",
+    options: [
+      "A-δ 섬유",
+      "C 섬유",
+      "A-β 감각섬유",
+      "α-운동신경",
+      "γ-운동신경"
+    ],
+    answer: 3,
+    explanation: "A-β 감각섬유 자극이 후각의 gate를 닫아 통증 전달을 억제한다.",
+    keywords: ["게이트이론", "A-β", "TENS"]
+  },
+  {
+    question: "PNF 패턴 중 상지 D2 굽힘 패턴의 전형적인 조합은?",
+    options: [
+      "벌림-가쪽돌림-뒤침",
+      "모음-가쪽돌림-엎침",
+      "벌림-안쪽돌림-엎침",
+      "모음-안쪽돌림-뒤침",
+      "폄-벌림-가쪽돌림"
+    ],
+    answer: 1,
+    explanation: "상지 D2 굽힘: 벌림, 가쪽돌림, 뒤침이 기본 요소이다.",
+    keywords: ["PNF", "상지D2", "굽힘패턴"]
+  },
+  {
+    question: "Rood 접근에서 억제(inhibition) 효과를 기대할 수 있는 기법은?",
+    options: [
+      "빠른 tapping",
+      "빠른 스트레칭",
+      "빗질(brushing)",
+      "지속 깊은 압박(deep pressure)",
+      "고빈도 진동"
+    ],
+    answer: 4,
+    explanation: "지속 깊은 압박은 근긴장 억제에 사용되는 기법이다.",
+    keywords: ["Rood", "억제기법", "deep pressure"]
+  },
+  {
+    question: "Maitland 관절가동술에서 Grade II의 주 목적은?",
+    options: [
+      "통증 감소",
+      "가동범위 증가",
+      "관절 불안정성 유발",
+      "근력 강화",
+      "반사 억제"
+    ],
+    answer: 1,
+    explanation: "Grade I, II는 주로 통증 감소 목적의 소진폭, 중간범위 가동술이다.",
+    keywords: ["Maitland", "Grade II", "관절가동술"]
+  },
+  {
+    question: "Kaltenborn의 오목-볼록 법칙에 따른 관절가동 방향 중 옳은 것은?",
+    options: [
+      "볼록한 관절면의 활주는 뼈 움직임과 같은 방향",
+      "오목한 관절면의 활주는 뼈 움직임과 반대 방향",
+      "볼록한 관절면의 활주는 뼈 움직임과 반대 방향",
+      "관절면의 모양과 관계없이 항상 동일 방향",
+      "관절면과 무관하게 무작위 방향"
+    ],
+    answer: 3,
+    explanation: "볼록 관절면이 움직일 때 활주는 뼈 움직임과 반대 방향이다.",
+    keywords: ["Kaltenborn", "convex-concave", "관절가동"]
+  },
+  {
+    question: "지팡이 사용 시 일반적으로 지팡이를 쥐어야 하는 손은?",
+    options: [
+      "아픈 쪽 상지",
+      "건측 상지",
+      "양손 모두",
+      "편한 쪽 상지 아무 쪽이나",
+      "체간 중앙에서 잡는다."
+    ],
+    answer: 2,
+    explanation: "건측 상지에 지팡이를 쥐어 체중 지지와 균형을 보조한다.",
+    keywords: ["지팡이", "보행보조도구", "건측사용"]
+  },
+  {
+    question: "목발 사용 시 3점 보행 패턴의 기본 순서는?",
+    options: [
+      "한쪽 목발 → 반대쪽 다리 → 다른 목발",
+      "두 목발 → 아픈 다리 → 건측 다리",
+      "두 목발 → 건측 다리 → 아픈 다리",
+      "아픈 다리 → 두 목발 → 건측 다리",
+      "건측 다리 → 두 목발 → 아픈 다리"
+    ],
+    answer: 2,
+    explanation: "3점 보행: 두 목발 → 아픈 쪽 → 건측 순으로 진행한다.",
+    keywords: ["목발", "3점보행", "보행훈련"]
+  },
+  {
+    question: "계단 오르기 시 일측 하지 보행보조(지팡이) 사용 환자의 적절한 순서는?",
+    options: [
+      "지팡이 → 아픈 다리 → 건측 다리",
+      "지팡이 → 건측 다리 → 아픈 다리",
+      "건측 다리 → 아픈 다리 → 지팡이",
+      "건측 다리 → 지팡이+아픈 다리",
+      "아픈 다리 → 건측 다리 → 지팡이"
+    ],
+    answer: 4,
+    explanation: "Up with the good, down with the bad: 계단 오름 시 건측 다리 먼저, 내림 시 지팡이+아픈 다리 먼저.",
+    keywords: ["계단보행", "지팡이", "보행교육"]
+  },
+  {
+    question: "절단 환자에서 의지 착용 전 가장 중요한 준비 중재는?",
+    options: [
+      "의지 일찍 착용하여 익숙해지기",
+      "남아 있는 사지의 운동 제한",
+      "구획 형성(단단히 감기)과 구축 예방",
+      "감각 자극 피하기",
+      "침상안정만 유지"
+    ],
+    answer: 3,
+    explanation: "단단한 구획 형성과 구축 예방이 의지 착용 전 핵심 준비이다.",
+    keywords: ["절단", "의지준비", "구획형성", "구축예방"]
+  },
+
+  /* -----------------------------
+      🔵 41~80: 2교시 중재 확장 문제
+  ----------------------------- */
+  {
+    question: "습열팩(hot pack) 적용 시 일반적인 수조 온도 범위는?",
+    options: [
+      "30~35℃",
+      "40~45℃",
+      "50~60℃",
+      "70~75℃",
+      "80~90℃"
+    ],
+    answer: 4,
+    explanation: "습열팩은 보통 70~75℃의 탱크에서 보관 후 수건으로 감아 적용한다.",
+    keywords: ["습열팩", "온도", "열치료"]
+  },
+  {
+    question: "한랭치료(cryotherapy)의 감각 단계 C-BAN 순서로 옳은 것은?",
+    options: [
+      "저린 느낌 → 냉감 → 무감각 → 통증",
+      "냉감 → 저린 느낌 → 통증 → 무감각",
+      "냉감 → 작열감 → 통증 → 무감각",
+      "통증 → 냉감 → 작열감 → 무감각",
+      "무감각 → 통증 → 작열감 → 냉감"
+    ],
+    answer: 3,
+    explanation: "C-BAN: Cold → Burning → Aching → Numbness 순으로 느껴진다.",
+    keywords: ["한랭치료", "C-BAN", "감각단계"]
+  },
+  {
+    question: "한랭치료의 금기에 해당하는 것은?",
+    options: [
+      "급성 염증",
+      "레이노 현상",
+      "근경직",
+      "급성 외상 후 부종",
+      "국소 통증"
+    ],
+    answer: 2,
+    explanation: "레이노 현상과 같은 혈관계 질환은 한랭치료 금기이다.",
+    keywords: ["한랭치료", "레이노", "금기"]
+  },
+  {
+    question: "자외선(UV) 치료의 주된 생리적 효과로 옳은 것은?",
+    options: [
+      "심부열 발생",
+      "골밀도 증가",
+      "비타민 D 합성 촉진 및 표피 반응",
+      "근육 강화",
+      "심폐 지구력 증가"
+    ],
+    answer: 3,
+    explanation: "UV는 피부 반응 유도와 비타민 D 합성 촉진이 대표적이다.",
+    keywords: ["자외선", "UV", "비타민D"]
+  },
+  {
+    question: "저출력 레이저치료(LASER)의 적응증으로 가장 옳은 것은?",
+    options: [
+      "대퇴골두 무혈성괴사",
+      "조직 치유 촉진 및 통증 감소",
+      "급성 골절 정복",
+      "심부 장기 가열",
+      "대동맥류 치료"
+    ],
+    answer: 2,
+    explanation: "저출력 레이저는 통증 감소와 조직 치유 촉진에 사용된다.",
+    keywords: ["레이저", "LASER", "조직치유"]
+  },
+  {
+    question: "간섭전류치료(IFC)의 특징으로 가장 옳은 것은?",
+    options: [
+      "저주파 단일 전류 사용",
+      "두 개의 중주파 교차로 심부 자극",
+      "고주파 레이저와 병행 필수",
+      "근수축 유도에만 사용",
+      "심박조율기 환자에게 안전하다."
+    ],
+    answer: 2,
+    explanation: "IFC는 두 개의 중주파 전류가 교차하여 심부 통증 조절에 사용된다.",
+    keywords: ["IFC", "간섭전류", "중주파"]
+  },
+  {
+    question: "이온도입법(iontophoresis)에 대한 설명으로 옳은 것은?",
+    options: [
+      "교류전류를 이용한다.",
+      "약물 이온을 혈관으로 직접 주입한다.",
+      "직류전류를 이용하여 약물을 피부를 통해 주입한다.",
+      "레이저와 함께 사용해야 효과적이다.",
+      "심부 조직만 자극한다."
+    ],
+    answer: 3,
+    explanation: "이온도입법은 직류전류로 약물 이온을 피부를 통해 전달한다.",
+    keywords: ["iontophoresis", "직류", "약물도입"]
+  },
+  {
+    question: "경추 견인 치료에서 일반적으로 필요한 각도는?",
+    options: [
+      "전방 0°",
+      "전굴 10~20°",
+      "전굴 30~40°",
+      "후굴 10~20°",
+      "가쪽굽힘 10~20°"
+    ],
+    answer: 2,
+    explanation: "경추 견인 시 보통 10~20°의 전굴이 사용된다.",
+    keywords: ["경추견인", "각도", "traction"]
+  },
+  {
+    question: "능동보조관절운동(AAROM)의 목적에 가장 적합한 것은?",
+    options: [
+      "근력 최대 강화",
+      "관절 가동범위 유지와 약간의 근활성",
+      "완전한 근육 이완",
+      "통증 역치 감소",
+      "골밀도 증가"
+    ],
+    answer: 2,
+    explanation: "능동보조운동은 ROM 유지와 일부 근활성에 유리하다.",
+    keywords: ["AAROM", "운동치료", "관절가동범위"]
+  },
+  {
+    question: "정적 스트레칭(static stretch)의 일반적인 유지 시간으로 가장 권장되는 범위는?",
+    options: [
+      "1~5초",
+      "5~10초",
+      "10~20초",
+      "20~30초",
+      "60~90초"
+    ],
+    answer: 4,
+    explanation: "정적 스트레칭은 보통 20~30초 유지가 권장된다.",
+    keywords: ["스트레칭", "static", "유지시간"]
+  },
+  {
+    question: "체중지지 트레드밀 보행훈련(BWSTT)의 주된 목적은?",
+    options: [
+      "심박수 감소",
+      "상지 근력 강화",
+      "보행 패턴 재훈련과 체중지지 훈련",
+      "감각 입력 차단",
+      "균형훈련 억제"
+    ],
+    answer: 3,
+    explanation: "BWSTT는 체중을 부분적으로 지지하여 안전한 보행 패턴 재훈련을 돕는다.",
+    keywords: ["BWSTT", "보행훈련", "체중지지"]
+  },
+  {
+    question: "제한유도요법(CIMT)의 핵심 개념으로 가장 옳은 것은?",
+    options: [
+      "건측 상지를 사용 촉진",
+      "마비측 상지 사용 제한",
+      "건측 상지 제한으로 마비측 사용 촉진",
+      "양측 상지 모두 제한",
+      "하지 기능 향상"
+    ],
+    answer: 3,
+    explanation: "건측 상지 사용을 제한하여 마비측 상지 사용을 강제로 유도한다.",
+    keywords: ["CIMT", "제한유도요법", "편마비"]
+  },
+  {
+    question: "거울치료(mirror therapy)는 주로 어떤 상태에 사용되는가?",
+    options: [
+      "급성 염좌",
+      "만성 요통",
+      "편마비 상지 재활 및 환지통",
+      "골절 고정 후 관절운동",
+      "호흡근 강화"
+    ],
+    answer: 3,
+    explanation: "거울치료는 편마비 상지 기능훈련 및 환지통 감소에 사용된다.",
+    keywords: ["거울치료", "편마비", "환지통"]
+  },
+  {
+    question: "CP(뇌성마비) 경직형 아동의 마비측 하지 경직을 줄이기 위한 기본적인 자세 전략은?",
+    options: [
+      "무릎 과신전 유지",
+      "발끝 서기 촉진",
+      "마비측 하지 굽힘과 벌림, 바깥돌림 촉진",
+      "양측 하지 모음 촉진",
+      "가쪽돌림 제한"
+    ],
+    answer: 3,
+    explanation: "경직형에서는 굽힘·벌림·가쪽돌림으로 신전·모음 패턴을 억제한다.",
+    keywords: ["CP", "경직형", "자세전략"]
+  },
+  {
+    question: "욕창(압박손상) 예방을 위해 침상 환자의 체위 변경 권장 간격은?",
+    options: [
+      "15분마다",
+      "30분마다",
+      "1시간마다",
+      "2시간마다",
+      "4시간마다"
+    ],
+    answer: 4,
+    explanation: "보통 2시간 간격으로 체위 변경을 권장한다.",
+    keywords: ["욕창예방", "체위변경", "2시간"]
+  },
+  {
+    question: "에너지 보존(energy conservation) 교육이 중요한 대상은?",
+    options: [
+      "급성 염좌 환자",
+      "근골격계 급성 손상 환자",
+      "심부전 및 만성폐질환 환자",
+      "급성 골절 환자",
+      "건강한 선수"
+    ],
+    answer: 3,
+    explanation: "심폐기능이 저하된 환자는 에너지 보존 전략 교육이 중요하다.",
+    keywords: ["에너지보존", "심부전", "폐질환", "교육"]
+  },
+  {
+    question: "요통에서 McKenzie 신전운동의 적용 대상에 가장 적합한 것은?",
+    options: [
+      "굴곡 시 통증 감소, 신전 시 통증 증가",
+      "신전 시 중간 범위에서 통증 중심화",
+      "모든 방향에서 통증 동일",
+      "측굴 시만 통증 완화",
+      "가만히 있을 때만 통증"
+    ],
+    answer: 2,
+    explanation: "McKenzie 신전운동은 신전 시 통증이 중심화되는 경우 적응이다.",
+    keywords: ["McKenzie", "요통", "중심화"]
+  },
+  {
+    question: "심장재활 운동 중 중단해야 할 징후로 가장 옳은 것은?",
+    options: [
+      "심박수 약간 증가",
+      "약간의 숨가쁨",
+      "가벼운 근피로",
+      "흉통 및 심한 호흡곤란 출현",
+      "땀 분비 증가"
+    ],
+    answer: 4,
+    explanation: "흉통, 심한 호흡곤란, 어지럼 등은 즉시 운동 중단 대상이다.",
+    keywords: ["심장재활", "운동중단", "징후"]
+  },
+  {
+    question: "호흡 재활에서 Huffing(허핑)의 목적은?",
+    options: [
+      "최대 호기압 증가",
+      "기침 반사 억제",
+      "기도 내 점액 이동 및 배출",
+      "산소 소비 감소",
+      "심박수 저하"
+    ],
+    answer: 3,
+    explanation: "허핑은 기침보다 부담이 적으면서 점액 배출에 효과적이다.",
+    keywords: ["허핑", "Huffing", "기침훈련"]
+  },
+  {
+    question: "요추 안정화 운동에서 가장 중시되는 근육군은?",
+    options: [
+      "겉층 척추세움근",
+      "넓은등근",
+      "배가로근과 뭇갈래근",
+      "배곧은근만",
+      "넙다리네갈래근"
+    ],
+    answer: 3,
+    explanation: "심부 안정화에 배가로근과 뭇갈래근이 핵심이다.",
+    keywords: ["요추안정화", "배가로근", "뭇갈래근"]
+  },
+  {
+    question: "편마비 환자 어깨 아탈구 예방을 위한 기본 전략은?",
+    options: [
+      "마비측 상지 견인",
+      "마비측 상지의 지속적 신전과 내림",
+      "슬링, 테이핑, 적절한 포지셔닝",
+      "의자에 팔걸이 없이 앉히기",
+      "강한 견인 스트레칭"
+    ],
+    answer: 3,
+    explanation: "어깨 아탈구 예방에는 슬링, 테이핑, 적절한 지지와 포지셔닝이 중요하다.",
+    keywords: ["편마비", "어깨아탈구", "예방"]
+  },
+  {
+    question: "보조기 TLSO(흉요추-엉치 보조기)의 주 적응증은?",
+    options: [
+      "경추 염좌",
+      "허리 염좌만",
+      "흉요추부 골절 안정화 및 척추정렬 유지",
+      "발목 염좌",
+      "팔꿈치 탈구"
+    ],
+    answer: 3,
+    explanation: "TLSO는 흉요추부 안정화와 정렬 유지에 사용된다.",
+    keywords: ["TLSO", "척추보조기", "흉요추"]
+  },
+  {
+    question: "요추 보조기(LSO)의 기대 효과로 가장 옳은 것은?",
+    options: [
+      "요추 움직임 증가",
+      "복압 증가 및 요추 지지",
+      "흉곽 움직임 증가",
+      "발목 안정화",
+      "경추 정렬 교정"
+    ],
+    answer: 2,
+    explanation: "LSO는 복압 증가와 요추 안정성 향상에 기여한다.",
+    keywords: ["LSO", "요추보조기", "복압"]
+  },
+  {
+    question: "경추 보조기(cervical collar)의 부작용으로 주의해야 할 점은?",
+    options: [
+      "호흡 증가",
+      "심박수 감소",
+      "장기간 사용 시 경부 근위축 및 관절강직",
+      "요추 전만 감소",
+      "흉추 후만 감소"
+    ],
+    answer: 3,
+    explanation: "장기간 고정은 근위축과 관절강직을 유발할 수 있다.",
+    keywords: ["경추보조기", "collar", "부작용"]
+  },
+  {
+    question: "키네시오 테이핑(kinesio taping)의 일반적 효과로 가장 옳은 것은?",
+    options: [
+      "절대적 관절 고정",
+      "근육 길이 강제 단축",
+      "피부 리프트 효과로 순환 및 부종 감소",
+      "근섬유 수 감소",
+      "신경전도 차단"
+    ],
+    answer: 3,
+    explanation: "피부를 들어올려 미세 순환 및 림프 흐름을 촉진한다.",
+    keywords: ["키네시오테이핑", "부종", "순환"]
+  },
+  {
+    question: "족저근막염 환자에게 Windlass(윈드라스) 기법 스트레칭 시 주로 신전시키는 구조는?",
+    options: [
+      "아킬레스건",
+      "발등굽힘근",
+      "엄지발가락 및 족저근막",
+      "종비인대",
+      "발목 측부인대"
+    ],
+    answer: 3,
+    explanation: "엄지발가락 신전으로 족저근막에 장력을 주어 스트레칭한다.",
+    keywords: ["족저근막염", "Windlass", "스트레칭"]
+  },
+  {
+    question: "절단 후 환지통(phantom pain)에 대한 중재로 가장 적절한 것은?",
+    options: [
+      "완전 고정 및 움직임 제한",
+      "감각자극 회피",
+      "거울치료와 점진적 감각 자극",
+      "강한 진동 자극만 적용",
+      "워크아웃 고강도 운동"
+    ],
+    answer: 3,
+    explanation: "거울치료, 점진적 감각자극 등으로 환지통 감소를 돕는다.",
+    keywords: ["절단", "환지통", "거울치료", "감각훈련"]
+  },
+  {
+    question: "발달 단계에서 일반적으로 정상 보행이 시작되는 시기는?",
+    options: [
+      "생후 3개월",
+      "생후 6개월",
+      "생후 9개월",
+      "생후 12~15개월",
+      "생후 24개월 이후"
+    ],
+    answer: 4,
+    explanation: "대부분 12~15개월 사이에 독립보행이 시작된다.",
+    keywords: ["발달단계", "보행", "소아"]
+  }
+];
+
+
+    // 🔹 여기서 id, category 자동 부여
+    const questionBank = rawQuestions.map((q, idx) => ({
+      id: idx + 1,
+      category: DEFAULT_CATEGORY,
+      ...q
+    }));
+
+    // ===== 상태 관리 =====
+    let mode = "quiz"; // "quiz" or "recall"
+    let currentIndex = 0;
+    let filteredQuestions = [...questionBank];
+    let score = 0;
+    let correctCount = 0;
+    let answeredCount = 0;
+    let combo = 0;
+    let bestCombo = 0;
+    let wrongNote = [];
+
+    const categorySelect = document.getElementById("categorySelect");
+    const categoryChip = document.getElementById("categoryChip");
+    const questionTextEl = document.getElementById("questionText");
+    const optionsListEl = document.getElementById("optionsList");
+    const qIndexEl = document.getElementById("qIndex");
+    const feedbackEl = document.getElementById("feedback");
+    const checkBtn = document.getElementById("checkBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const shuffleBtn = document.getElementById("shuffleBtn");
+    const statProgressEl = document.getElementById("statProgress");
+    const statCountEl = document.getElementById("statCount");
+    const statAccuracyEl = document.getElementById("statAccuracy");
+    const statScoreEl = document.getElementById("statScore");
+    const statComboEl = document.getElementById("statCombo");
+    const statBestComboEl = document.getElementById("statBestCombo");
+    const wrongListEl = document.getElementById("wrongList");
+    const modeQuizBtn = document.getElementById("modeQuiz");
+    const modeRecallBtn = document.getElementById("modeRecall");
+    const recallRow = document.getElementById("recallRow");
+    const recallInput = document.getElementById("recallInput");
+    const recallCheckBtn = document.getElementById("recallCheckBtn");
+
+    function shuffleArray(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+    }
+
+    function resetStats() {
+      score = 0;
+      correctCount = 0;
+      answeredCount = 0;
+      combo = 0;
+      bestCombo = 0;
+      wrongNote = [];
+      updateStats();
+      renderWrongList();
+    }
+
+    // 🔹 카테고리는 이제 2교시물리 하나라서 아주 단순화
+    function applyFilter() {
+      filteredQuestions = [...questionBank];
+      categoryChip.textContent = DEFAULT_CATEGORY;
+      shuffleArray(filteredQuestions);
+      currentIndex = 0;
+      resetStats();
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      if (filteredQuestions.length === 0) {
+        questionTextEl.textContent =
+          "해당 파트에 등록된 문제가 없습니다. questionBank에 문제를 추가해 주세요.";
+        optionsListEl.innerHTML = "";
+        qIndexEl.textContent = "문제 0 / 0";
+        feedbackEl.textContent = "";
+        checkBtn.disabled = true;
+        nextBtn.disabled = true;
+        return;
+      }
+      checkBtn.disabled = false;
+      const q = filteredQuestions[currentIndex];
+      qIndexEl.textContent = `문제 ${currentIndex + 1} / ${filteredQuestions.length}`;
+      questionTextEl.textContent = q.question;
+      feedbackEl.textContent = "";
+      feedbackEl.className = "";
+      nextBtn.disabled = true;
+      optionsListEl.innerHTML = "";
+
+      if (mode === "quiz") {
+        optionsListEl.style.display = "flex";
+        recallRow.style.display = "none";
+        q.options.forEach((opt, idx) => {
+          const li = document.createElement("li");
+          li.className = "option-item";
+          li.dataset.index = idx + 1;
+          li.innerHTML = `
+            <span class="option-label">${idx + 1}.</span>
+            <div class="option-text">
+              <label>
+                <input type="radio" name="option" value="${idx + 1}" />
+                ${opt}
+              </label>
+            </div>
+          `;
+          li.addEventListener("click", () => {
+            const radio = li.querySelector("input[type=radio]");
+            radio.checked = true;
+          });
+          optionsListEl.appendChild(li);
+        });
+      } else {
+        // 암기모드
+        optionsListEl.style.display = "none";
+        recallRow.style.display = "flex";
+        recallInput.value = "";
+      }
+    }
+
+    function getSelectedOption() {
+      const radios = document.querySelectorAll("input[name='option']");
+      for (const r of radios) {
+        if (r.checked) return parseInt(r.value, 10);
+      }
+      return null;
+    }
+
+    function markOptions(correctIdx, chosenIdx) {
+      const items = optionsListEl.querySelectorAll(".option-item");
+      items.forEach((item) => {
+        const idx = parseInt(item.dataset.index, 10);
+        item.classList.remove("correct", "wrong");
+        if (idx === correctIdx) {
+          item.classList.add("correct");
+        }
+        if (chosenIdx && idx === chosenIdx && chosenIdx !== correctIdx) {
+          item.classList.add("wrong");
+        }
+      });
+    }
+
+    function addWrongNote(question, chosen) {
+      if (wrongNote.find((w) => w.id === question.id)) return;
+      wrongNote.push({
+        id: question.id,
+        category: question.category,
+        question: question.question,
+        correct: question.options ? question.options[question.answer - 1] : "",
+        explanation: question.explanation || "",
+        chosen
+      });
+      renderWrongList();
+    }
+
+    function renderWrongList() {
+      wrongListEl.innerHTML = "";
+      if (wrongNote.length === 0) {
+        wrongListEl.innerHTML =
+          '<div class="mini" style="margin-top:4px;">오답이 아직 없습니다. 틀린 문제들이 여기 쌓입니다.</div>';
+        return;
+      }
+      wrongNote.forEach((w, idx) => {
+        const div = document.createElement("div");
+        div.className = "wrong-item";
+        div.innerHTML = `
+          <div class="mini">#${idx + 1} · ${w.category}</div>
+          <div><strong>Q.</strong> ${w.question}</div>
+          <div><strong>정답:</strong> ${w.correct}</div>
+          <div class="mini"><strong>해설:</strong> ${w.explanation}</div>
+        `;
+        wrongListEl.appendChild(div);
+      });
+    }
+
+    function updateStats() {
+      const total = filteredQuestions.length || 1;
+      const progress = Math.round((currentIndex / total) * 100);
+      statProgressEl.textContent = `${progress}%`;
+      statCountEl.textContent = `${currentIndex} / ${total}문제`;
+      const accuracy =
+        answeredCount === 0
+          ? 0
+          : Math.round((correctCount / answeredCount) * 100);
+      statAccuracyEl.textContent = `${accuracy}%`;
+      statScoreEl.textContent = `${score}점`;
+      statComboEl.textContent = combo.toString();
+      statBestComboEl.textContent = `최고 ${bestCombo}연속`;
+    }
+
+    function checkQuizAnswer() {
+      const q = filteredQuestions[currentIndex];
+      const selected = getSelectedOption();
+      if (!selected) {
+        feedbackEl.textContent = "보기를 선택해줘!";
+        feedbackEl.className = "wrong";
+        return;
+      }
+      const isCorrect = selected === q.answer;
+      answeredCount++;
+      if (isCorrect) {
+        feedbackEl.textContent = "정답! 👍";
+        feedbackEl.className = "correct";
+        correctCount++;
+        combo++;
+        score += 5;
+        if (combo > bestCombo) bestCombo = combo;
+      } else {
+        feedbackEl.textContent = `오답 😢 정답은 ${q.answer}번: ${q.options[q.answer - 1]}`;
+        feedbackEl.className = "wrong";
+        score = Math.max(0, score - 1);
+        addWrongNote(q, q.options[selected - 1]);
+        combo = 0;
+      }
+      markOptions(q.answer, selected);
+      nextBtn.disabled = false;
+      updateStats();
+    }
+
+    function normalize(text) {
+      return text.toString().trim().replace(/\s+/g, "").toLowerCase();
+    }
+
+    function checkRecallAnswer() {
+      const q = filteredQuestions[currentIndex];
+      const userInput = normalize(recallInput.value);
+      if (!userInput) {
+        feedbackEl.textContent = "키워드를 하나 이상 적어줘!";
+        feedbackEl.className = "wrong";
+        return;
+      }
+      let keyList = [];
+      if (q.keywords && q.keywords.length > 0) {
+        keyList = q.keywords;
+      } else if (q.options && q.options[q.answer - 1]) {
+        keyList = q.options[q.answer - 1]
+          .split(/[\s·,()]+/)
+          .filter((w) => w.length >= 2);
+      }
+      const hit = keyList.some((k) =>
+        userInput.includes(normalize(k))
+      );
+      answeredCount++;
+      if (hit) {
+        feedbackEl.textContent = "키워드 인정! 정답 처리 ✅";
+        feedbackEl.className = "correct";
+        correctCount++;
+        combo++;
+        score += 5;
+        if (combo > bestCombo) bestCombo = combo;
+      } else {
+        feedbackEl.textContent =
+          "핵심 키워드가 부족해… 해설 보고 다시 외우자 😢";
+        feedbackEl.className = "wrong";
+        addWrongNote(q, userInput);
+        combo = 0;
+        score = Math.max(0, score - 1);
+      }
+      updateStats();
+      nextBtn.disabled = false;
+    }
+
+    function gotoNext() {
+      if (currentIndex < filteredQuestions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+        updateStats();
+      } else {
+        feedbackEl.textContent =
+          "모든 문제를 풀었어요! 🎉 문제를 더 추가하거나 다시 섞어서 복습해봐.";
+        feedbackEl.className = "correct";
+        nextBtn.disabled = true;
+      }
+    }
+
+    checkBtn.addEventListener("click", () => {
+      if (filteredQuestions.length === 0) {
+        feedbackEl.textContent =
+          "먼저 questionBank에 문제를 추가해야 합니다.";
+        feedbackEl.className = "wrong";
+        return;
+      }
+      if (mode === "quiz") {
+        checkQuizAnswer();
+      } else {
+        checkRecallAnswer();
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      gotoNext();
+    });
+
+    shuffleBtn.addEventListener("click", () => {
+      applyFilter();
+    });
+
+    categorySelect.addEventListener("change", () => {
+      applyFilter();
+    });
+
+    modeQuizBtn.addEventListener("click", () => {
+      mode = "quiz";
+      modeQuizBtn.classList.add("active");
+      modeRecallBtn.classList.remove("active");
+      recallRow.style.display = "none";
+      optionsListEl.style.display = "flex";
+      renderQuestion();
+    });
+
+    modeRecallBtn.addEventListener("click", () => {
+      mode = "recall";
+      modeRecallBtn.classList.add("active");
+      modeQuizBtn.classList.remove("active");
+      renderQuestion();
+    });
+
+    recallCheckBtn.addEventListener("click", () => {
+      if (filteredQuestions.length === 0) {
+        feedbackEl.textContent =
+          "먼저 questionBank에 문제를 추가해야 합니다.";
+        feedbackEl.className = "wrong";
+        return;
+      }
+      checkRecallAnswer();
+    });
+
+    if (recallInput) {
+      recallInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          if (filteredQuestions.length === 0) {
+            feedbackEl.textContent =
+              "먼저 questionBank에 문제를 추가해야 합니다.";
+            feedbackEl.className = "wrong";
+            return;
+          }
+          checkRecallAnswer();
+        }
+      });
+    }
+
+    // 🔹 초기 로딩
+    applyFilter();
+    updateStats();
+    renderWrongList();
+  </script>
+</body>
+</html>
